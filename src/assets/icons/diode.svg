@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="صمام ثنائي">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 64h34M82 64h34" stroke="#18324B" stroke-width="6"/>
+    <path d="M46 38 82 64 46 90V38Z" fill="#DDF7F2" stroke="#18324B" stroke-width="5"/>
+    <path d="M84 36v56" stroke="#F59E0B" stroke-width="6"/>
+  </g>
+</svg>

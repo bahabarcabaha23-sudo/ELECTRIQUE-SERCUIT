@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="جرس كهربائي">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M29 75V53c0-20 16-35 35-35s35 15 35 35v22l10 12H19l10-12Z" fill="#E8F7FF" stroke="#18324B" stroke-width="5"/>
+    <path d="M51 100c2 12 24 12 26 0" fill="none" stroke="#14B8A6" stroke-width="5"/>
+    <path d="M12 42 3 35M116 42l9-7M64 8V1" stroke="#F59E0B" stroke-width="4"/>
+  </g>
+</svg>

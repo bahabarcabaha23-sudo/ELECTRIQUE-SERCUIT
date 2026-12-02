@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="ملف كهربائي">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 74h12" stroke="#18324B" stroke-width="6"/>
+    <path d="M24 74c0-34 20-34 20 0s20 34 20 0 20-34 20 0 20 34 20 0" fill="none" stroke="#14B8A6" stroke-width="7"/>
+    <path d="M104 74h12" stroke="#18324B" stroke-width="6"/>
+  </g>
+</svg>

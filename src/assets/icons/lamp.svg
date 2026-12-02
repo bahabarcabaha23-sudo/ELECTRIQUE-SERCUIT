@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="مصباح كهربائي">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 20c-20 0-34 15-34 34 0 13 7 22 16 31 4 4 6 8 6 13h24c0-5 2-9 6-13 9-9 16-18 16-31 0-19-14-34-34-34Z" fill="#FFF4C2" stroke="#18324B" stroke-width="5"/>
+    <path d="M48 98h32M50 108h28M55 117h18" stroke="#18324B" stroke-width="5"/>
+    <path d="m50 48 14 15 14-15M64 63v17" fill="none" stroke="#F59E0B" stroke-width="5"/>
+    <path d="M64 11V4M24 22l-7-7M104 22l7-7" stroke="#F59E0B" stroke-width="4"/>
+  </g>
+</svg>

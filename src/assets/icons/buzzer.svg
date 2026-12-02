@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="صمام صوتي">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 64h14M102 64h14" stroke="#18324B" stroke-width="5"/>
+    <circle cx="64" cy="64" r="36" fill="#E8F7FF" stroke="#18324B" stroke-width="5"/>
+    <circle cx="64" cy="64" r="19" fill="#FFF4C2" stroke="#14B8A6" stroke-width="4"/>
+    <circle cx="64" cy="64" r="6" fill="#18324B"/>
+    <path d="M40 22c14-10 34-10 48 0M47 12c10-6 24-6 34 0" fill="none" stroke="#F59E0B" stroke-width="4.5"/>
+  </g>
+</svg>

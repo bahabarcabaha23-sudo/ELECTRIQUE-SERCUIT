@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="ترانزستور">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="64" cy="62" r="31" fill="#EEF2FF" stroke="#18324B" stroke-width="4"/>
+    <path d="M64 14v28M64 42v42M64 62H28M64 62l27-25M64 62l27 25" stroke="#18324B" stroke-width="6"/>
+    <path d="m83 79 9 8-12 2" fill="none" stroke="#14B8A6" stroke-width="4"/>
+    <path d="M28 62H15M91 37l12-12M91 87l12 12" stroke="#18324B" stroke-width="5"/>
+  </g>
+</svg>

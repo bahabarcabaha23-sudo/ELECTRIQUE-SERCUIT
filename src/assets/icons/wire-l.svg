@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="سلك بزاوية قائمة">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 34h62c6 0 10 4 10 10v50" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="12"/>
+    <path d="M22 34h62c6 0 10 4 10 10v50" stroke="#18324B" stroke-width="8"/>
+    <circle cx="22" cy="34" r="8" fill="#14B8A6" stroke="#18324B" stroke-width="4"/>
+    <circle cx="94" cy="94" r="8" fill="#F59E0B" stroke="#18324B" stroke-width="4"/>
+  </g>
+</svg>
