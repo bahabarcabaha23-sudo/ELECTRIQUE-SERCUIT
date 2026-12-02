@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">دارة متكاملة</title>
+<g stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="30" width="68" height="68" rx="9" fill="#E8F7FF" stroke="#18324B" stroke-width="5"/>
+<rect x="46" y="46" width="36" height="36" rx="5" fill="#14B8A6"/>
+<path d="M42 15v15M58 15v15M74 15v15M90 15v15M42 98v15M58 98v15M74 98v15M90 98v15M15 42h15M15 58h15M15 74h15M15 90h15M98 42h15M98 58h15M98 74h15M98 90h15" stroke="#18324B" stroke-width="5" stroke-linecap="round"/></g>
+</svg>

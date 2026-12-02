@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">محرك كهربائي</title>
+<g stroke-linecap="round" stroke-linejoin="round"><circle cx="64" cy="64" r="39" fill="#E8F7FF" stroke="#18324B" stroke-width="5"/>
+<text x="64" y="77" font-size="39" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" fill="#14B8A6">M</text>
+<path d="M64 25V12M64 103v13" stroke="#18324B" stroke-width="5" stroke-linecap="round"/></g>
+</svg>

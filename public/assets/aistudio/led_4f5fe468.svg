@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">صمام ضوئي LED</title>
+<g stroke-linecap="round" stroke-linejoin="round"><path d="M31 64h20M51 42l43 22-43 22V42Z" fill="#FFE4E6" stroke="#18324B" stroke-width="5" stroke-linejoin="round"/>
+<path d="M94 42v44" stroke="#18324B" stroke-width="5"/>
+<path d="m65 30 15-15M78 38l16-15" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+<path d="m75 15 5 0-1 5M93 23l1-5 5 1" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+<path d="M58 86v29M82 86v29" stroke="#18324B" stroke-width="5"/></g>
+</svg>

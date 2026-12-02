@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">صمام ثنائي</title>
+<g stroke-linecap="round" stroke-linejoin="round"><path d="M12 64h34M82 64h34" stroke="#18324B" stroke-width="6" stroke-linecap="round"/>
+<path d="M46 38 82 64 46 90V38Z" fill="#DDF7F2" stroke="#18324B" stroke-width="5" stroke-linejoin="round"/>
+<path d="M84 36v56" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/></g>
+</svg>

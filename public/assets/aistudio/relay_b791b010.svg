@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">مرحل كهربائي</title>
+<g stroke-linecap="round" stroke-linejoin="round"><rect x="23" y="29" width="82" height="70" rx="10" fill="#EEF2FF" stroke="#18324B" stroke-width="5"/>
+<path d="M43 64c0-17 27-17 27 0s27 17 27 0" fill="none" stroke="#14B8A6" stroke-width="5"/>
+<path d="M64 29V15M42 99v14M86 99v14" stroke="#18324B" stroke-width="5" stroke-linecap="round"/>
+<path d="M70 64h23l10-15" fill="none" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/></g>
+</svg>

@@ -1,0 +1,105 @@
+{
+  "name": "Circuit Lab Educational Icons",
+  "version": "1.0.0",
+  "style": "modern rounded duotone educational SVG",
+  "viewBox": "0 0 128 128",
+  "icons": [
+    {
+      "id": "battery",
+      "file": "svg/battery.svg",
+      "name_ar": "مصدر طاقة / بطارية",
+      "format": "svg"
+    },
+    {
+      "id": "lamp",
+      "file": "svg/lamp.svg",
+      "name_ar": "مصباح كهربائي",
+      "format": "svg"
+    },
+    {
+      "id": "switch-open",
+      "file": "svg/switch-open.svg",
+      "name_ar": "قاطعة مفتوحة",
+      "format": "svg"
+    },
+    {
+      "id": "wire",
+      "file": "svg/wire.svg",
+      "name_ar": "سلك توصيل",
+      "format": "svg"
+    },
+    {
+      "id": "motor",
+      "file": "svg/motor.svg",
+      "name_ar": "محرك كهربائي",
+      "format": "svg"
+    },
+    {
+      "id": "led",
+      "file": "svg/led.svg",
+      "name_ar": "صمام ضوئي LED",
+      "format": "svg"
+    },
+    {
+      "id": "resistor",
+      "file": "svg/resistor.svg",
+      "name_ar": "مقاومة كهربائية",
+      "format": "svg"
+    },
+    {
+      "id": "capacitor",
+      "file": "svg/capacitor.svg",
+      "name_ar": "مكثف",
+      "format": "svg"
+    },
+    {
+      "id": "inductor",
+      "file": "svg/inductor.svg",
+      "name_ar": "ملف كهربائي",
+      "format": "svg"
+    },
+    {
+      "id": "diode",
+      "file": "svg/diode.svg",
+      "name_ar": "صمام ثنائي",
+      "format": "svg"
+    },
+    {
+      "id": "transistor",
+      "file": "svg/transistor.svg",
+      "name_ar": "ترانزستور",
+      "format": "svg"
+    },
+    {
+      "id": "ic",
+      "file": "svg/ic.svg",
+      "name_ar": "دارة متكاملة",
+      "format": "svg"
+    },
+    {
+      "id": "relay",
+      "file": "svg/relay.svg",
+      "name_ar": "مرحل كهربائي",
+      "format": "svg"
+    },
+    {
+      "id": "buzzer",
+      "file": "svg/buzzer.svg",
+      "name_ar": "جرس كهربائي",
+      "format": "svg"
+    },
+    {
+      "id": "ammeter",
+      "file": "svg/ammeter.svg",
+      "name_ar": "أمبيرمتر",
+      "format": "svg"
+    },
+    {
+      "id": "voltmeter",
+      "file": "svg/voltmeter.svg",
+      "name_ar": "فولطمتر",
+      "format": "svg"
+    }
+  ],
+  "notes": "القاطعة عنصر واحد يضاف بحالة ابتدائية، ويتحكم التلميذ بفتحها وغلقها يدوياً داخل مساحة العمل."
+}

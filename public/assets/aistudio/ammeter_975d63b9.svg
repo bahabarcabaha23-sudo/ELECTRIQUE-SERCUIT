@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">أمبيرمتر</title>
+<g stroke-linecap="round" stroke-linejoin="round"><circle cx="64" cy="64" r="43" fill="#FFFFFF" stroke="#18324B" stroke-width="6"/>
+<text x="64" y="79" font-size="46" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" fill="#14B8A6">A</text>
+<path d="M8 64h13M107 64h13" stroke="#18324B" stroke-width="5" stroke-linecap="round"/></g>
+</svg>
