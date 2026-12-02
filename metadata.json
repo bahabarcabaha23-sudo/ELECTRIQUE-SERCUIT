@@ -1,0 +1,6 @@
+{
+  "name": "مختبر الدارات الكهربائية",
+  "description": "محاكاة وتركيب الدارات الكهربائية للتعليم المتوسط باستخدام PixiJS وReact.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
