@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { RES_COMP_ASSETS } from '../../board/residential/residentialAssets';
 import {
   exportUnifilarSvgMarkup,
   formatTechnicalDossierText,
@@ -222,7 +223,19 @@ export default function ResidentialDossierPanel() {
               <tbody>
                 {bom.devices.map((d) => (
                   <tr key={`${d.type}-${d.specLabel}`}>
-                    <td className="res-dossier-name-cell">{d.name}</td>
+                    <td className="res-dossier-name-cell">
+                      <span className="res-bom-name-wrap">
+                        {RES_COMP_ASSETS[d.type] && (
+                          <img
+                            className="res-bom-thumb"
+                            src={RES_COMP_ASSETS[d.type].imageUrl}
+                            alt=""
+                            draggable={false}
+                          />
+                        )}
+                        <span>{d.name}</span>
+                      </span>
+                    </td>
                     <td className="ltr tnum">{d.specLabel}</td>
                     <td className="ltr tnum">×{d.count}</td>
                     <td className="ltr tnum">{d.totalDin > 0 ? d.totalDin : '—'}</td>

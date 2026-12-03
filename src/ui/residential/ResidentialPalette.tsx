@@ -63,7 +63,7 @@ export default function ResidentialPalette({
   return (
     <aside
       id="pal"
-      className={`pal smart-panel smart-start${smart.expanded ? ' expanded' : ''}${smart.manualOpen ? ' manual' : ''}`}
+      className={`pal res-pal smart-panel smart-start${smart.expanded ? ' expanded' : ''}${smart.manualOpen ? ' manual' : ''}`}
       aria-label="عناصر التركيب السكني"
       data-testid="residential-palette"
       {...smart.panelProps}
@@ -166,7 +166,7 @@ export default function ResidentialPalette({
                           <button
                             key={item.id}
                             type="button"
-                            className={`it${isActiveWire || isSelectedRole ? ' on' : ''}${touchOn ? ' touch-on' : ''}`}
+                            className={`it res-it${isActiveWire || isSelectedRole ? ' on' : ''}${touchOn ? ' touch-on' : ''}`}
                             aria-label={item.label}
                             aria-pressed={item.wireRole ? isActiveWire : undefined}
                             draggable
@@ -183,18 +183,22 @@ export default function ResidentialPalette({
                             onClick={() => handleItemClick(item)}
                             onDragStart={(e) => e.dataTransfer?.setData('text/plain', item.id)}
                           >
-                            <img src={item.iconUrl} alt="" draggable={false} />
-                            {item.wireRole && (
-                              <span
-                                className="it-cap ltr"
-                                style={{
-                                  color: CONDUCTOR_META[item.wireRole].colorHex,
-                                }}
-                                aria-hidden="true"
-                              >
-                                {item.wireRole}
-                              </span>
-                            )}
+                            <div className="res-it-thumb">
+                              <img src={item.iconUrl} alt={item.label} draggable={false} loading="lazy" />
+                              {item.wireRole && (
+                                <span
+                                  className="res-it-wire-badge ltr"
+                                  style={{
+                                    backgroundColor: CONDUCTOR_META[item.wireRole].colorHex,
+                                  }}
+                                  aria-hidden="true"
+                                >
+                                  {item.wireRole}
+                                </span>
+                              )}
+                            </div>
+                            <span className="res-it-ar">{item.label}</span>
+                            <span className="res-it-en ltr" aria-hidden="true">{item.nameEn}</span>
                             <span className="it-tip" aria-hidden="true">{item.label}</span>
                           </button>
                         );

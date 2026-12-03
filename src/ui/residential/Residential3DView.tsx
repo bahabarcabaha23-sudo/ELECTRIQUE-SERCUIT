@@ -12,6 +12,7 @@ import {
   type Interaction3DTool,
 } from '../../board/residential/ResidentialBoard3D';
 import { CONDUCTOR_META, RES_CATALOG } from '../../engine/residential/catalog';
+import type { ContextMenuRequest, GuideOpenRequest } from '../../education/types';
 import { residentialStore } from '../../residentialStore';
 import { useResidentialStore } from '../../useResidentialStore';
 
@@ -19,11 +20,19 @@ interface Props {
   hidden: boolean;
   maximized: boolean;
   onToggleMax: () => void;
+  onContextMenuReq?: (req: ContextMenuRequest) => void;
+  onOpenGuide?: (req: GuideOpenRequest) => void;
 }
 
 const PRESET_ORDER: readonly CameraPresetId[] = ['iso', 'top', 'front', 'side', 'free'];
 
-export default function Residential3DView({ hidden, maximized, onToggleMax }: Props) {
+export default function Residential3DView({
+  hidden,
+  maximized,
+  onToggleMax,
+  onContextMenuReq,
+  onOpenGuide,
+}: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const board3dRef = useRef<ResidentialBoard3D | null>(null);
@@ -35,6 +44,8 @@ export default function Residential3DView({ hidden, maximized, onToggleMax }: Pr
   const [zoomPct, setZoomPct] = useState(105);
   const [wallsDrawerOpen, setWallsDrawerOpen] = useState(false);
   const [hoverInfo, setHoverInfo] = useState<HoverInfo3D | null>(null);
+  const ctxReqRef = useRef(onContextMenuReq);
+  ctxReqRef.current = onContextMenuReq;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -42,6 +53,7 @@ export default function Residential3DView({ hidden, maximized, onToggleMax }: Pr
     if (!host || !canvas) return;
     const b = new ResidentialBoard3D(residentialStore);
     b.onHover = (info) => setHoverInfo(info);
+    b.onContextMenuReq = (req) => ctxReqRef.current?.(req);
     b.onCameraChange = (cam: Camera3D) => {
       setActivePreset(cam.preset);
       setPerspectiveVal(Math.round(cam.perspective * 100));
@@ -364,6 +376,23 @@ export default function Residential3DView({ hidden, maximized, onToggleMax }: Pr
                 ⚡ تشغيل / فصل
               </button>
             )}
+            {onOpenGuide && (
+              <button
+                type="button"
+                data-testid="res-3d-explain-btn"
+                title="شرح هذا العنصر"
+                onClick={() =>
+                  onOpenGuide({
+                    domain: 'residential',
+                    componentId: selectedComp.t,
+                    originCompId: selectedComp.id,
+                    originWireIndex: null,
+                  })
+                }
+              >
+                📘 شرح
+              </button>
+            )}
           </div>
         )}
 
@@ -376,7 +405,7 @@ export default function Residential3DView({ hidden, maximized, onToggleMax }: Pr
             </span>
           ))}
           <span className="res-3d-leg-sep">|</span>
-          <span>سحب: دوران · عجلة: تقريب · نقر: تحديد · نقر مزدوج: تشغيل/فصل</span>
+          <span>نقر يمين: شرح العنصر · سحب: دوران · عجلة: تقريب · نقر مزدوج: تشغيل/فصل</span>
         </div>
 
         {/* تلميح الحوم الفوري */}

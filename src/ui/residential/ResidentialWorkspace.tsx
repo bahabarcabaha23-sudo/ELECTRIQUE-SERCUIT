@@ -14,6 +14,9 @@ import ResidentialCanvasView from './ResidentialCanvasView';
 import ResidentialPalette from './ResidentialPalette';
 import ResidentialPanel from './ResidentialPanel';
 import ResidentialReportModal from './ResidentialReportModal';
+import ComponentContextMenu from '../guide/ComponentContextMenu';
+import ComponentGuideWindow from '../guide/ComponentGuideWindow';
+import type { ContextMenuRequest, GuideOpenRequest } from '../../education/types';
 
 export default function ResidentialWorkspace({
   note,
@@ -27,6 +30,8 @@ export default function ResidentialWorkspace({
   const [maximized, setMaximized] = useState(false);
   const [maximized3d, setMaximized3d] = useState(false);
   const [dockOpen, setDockOpen] = useState(true);
+  const [ctxMenu, setCtxMenu] = useState<ContextMenuRequest | null>(null);
+  const [guideReq, setGuideReq] = useState<GuideOpenRequest | null>(null);
 
   const switchViewMode = useCallback(
     (mode: ResViewMode) => {
@@ -454,6 +459,7 @@ export default function ResidentialWorkspace({
                 showHeader={show2D && show3D}
                 onToggleMax={() => setMaximized((v) => !v)}
                 onEmptyFit={emptyFit}
+                onContextMenuReq={setCtxMenu}
               />
             </div>
             <div
@@ -464,6 +470,8 @@ export default function ResidentialWorkspace({
                 hidden={!show3D}
                 maximized={maximized3d}
                 onToggleMax={() => setMaximized3d((v) => !v)}
+                onContextMenuReq={setCtxMenu}
+                onOpenGuide={setGuideReq}
               />
             </div>
             {st.resMode === 'building' && st.buildingView === 'riser' && (
@@ -588,7 +596,7 @@ export default function ResidentialWorkspace({
         </div>
       </section>
 
-      <ResidentialPanel onFit={fit} />
+      <ResidentialPanel onFit={fit} onOpenGuide={setGuideReq} />
       {st.reportModalOpen && (
         <ResidentialReportModal
           report={residentialStore.getCompetencyReport()}
@@ -596,6 +604,45 @@ export default function ResidentialWorkspace({
           onNewExam={() => {
             residentialStore.startNewExam();
             setTimeout(() => board.current?.fit(), 80);
+          }}
+        />
+      )}
+
+      {ctxMenu && (
+        <ComponentContextMenu
+          req={ctxMenu}
+          onClose={() => setCtxMenu(null)}
+          onExplain={(r) =>
+            setGuideReq({
+              domain: r.domain,
+              componentId: r.componentId,
+              originCompId: r.compId ?? null,
+              originWireIndex: r.wireIndex ?? null,
+            })
+          }
+          onToggle={ctxMenu.compId ? () => residentialStore.toggleComp(ctxMenu.compId!) : undefined}
+          onRotate={ctxMenu.kind === 'comp' ? () => residentialStore.rotate() : undefined}
+          onToggleCorner={ctxMenu.kind === 'wire' ? () => residentialStore.toggleCorner() : undefined}
+          onDelete={() => residentialStore.removeSelected()}
+        />
+      )}
+
+      {guideReq && (
+        <ComponentGuideWindow
+          req={guideReq}
+          onClose={() => setGuideReq(null)}
+          onSelectEntry={(next) => setGuideReq(next)}
+          onReturnToComponent={(r) => {
+            setGuideReq(null);
+            if (r.originCompId && residentialStore.comps.some((c) => c.id === r.originCompId)) {
+              residentialStore.select(r.originCompId, null);
+            } else if (
+              r.originWireIndex !== undefined &&
+              r.originWireIndex !== null &&
+              residentialStore.wires[r.originWireIndex]
+            ) {
+              residentialStore.select(null, r.originWireIndex);
+            }
           }}
         />
       )}

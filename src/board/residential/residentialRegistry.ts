@@ -1,5 +1,6 @@
 import { CONDUCTOR_META, RES_CATALOG } from '../../engine/residential/catalog';
 import type { ConductorRole, ResCategory, ResCompType } from '../../engine/residential/types';
+import { getResCompEnglishName, getResWireEnglishName } from './residentialAssets';
 import { resPaletteIconUrl, resWireToolIconUrl } from './residentialSymbols';
 
 export type ResPaletteItemId = ResCompType | `wire:${ConductorRole}`;
@@ -7,6 +8,7 @@ export type ResPaletteItemId = ResCompType | `wire:${ConductorRole}`;
 export interface ResRegistryItem {
   id: ResPaletteItemId;
   label: string;
+  nameEn: string;
   category: ResCategory;
   iconUrl: string;
   wireRole?: ConductorRole;
@@ -22,6 +24,7 @@ export interface ResPaletteGroup {
 const wireItem = (role: ConductorRole): ResRegistryItem => ({
   id: `wire:${role}`,
   label: CONDUCTOR_META[role].label,
+  nameEn: getResWireEnglishName(role),
   category: 'conductors',
   iconUrl: resWireToolIconUrl(role),
   wireRole: role,
@@ -30,6 +33,7 @@ const wireItem = (role: ConductorRole): ResRegistryItem => ({
 const compItem = (t: ResCompType): ResRegistryItem => ({
   id: t,
   label: RES_CATALOG[t].name,
+  nameEn: getResCompEnglishName(t),
   category: RES_CATALOG[t].category,
   iconUrl: resPaletteIconUrl(t),
   compType: t,

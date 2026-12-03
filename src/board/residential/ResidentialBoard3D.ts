@@ -1,6 +1,7 @@
 import { CONDUCTOR_META, isResLoadType, RES_CATALOG } from '../../engine/residential/catalog';
 import { resMapOf } from '../../engine/residential/geometry';
 import type { Pt, ResComp } from '../../engine/residential/types';
+import type { ContextMenuRequest } from '../../education/types';
 import type { ResidentialStore } from '../../residentialStore';
 import {
   buildAllWires3D,
@@ -163,6 +164,7 @@ export class ResidentialBoard3D {
   interactionTool: Interaction3DTool = 'orbit';
   onHover?: (info: HoverInfo3D | null) => void;
   onCameraChange?: (cam: Camera3D) => void;
+  onContextMenuReq?: (req: ContextMenuRequest) => void;
 
   private canvas?: HTMLCanvasElement;
   private ctx?: CanvasRenderingContext2D;
@@ -178,6 +180,7 @@ export class ResidentialBoard3D {
   private dpr = 1;
   private animFrame: number | null = null;
   private pulsePhase = 0;
+  private lastRightDragMoved = false;
 
   private drag:
     | null
@@ -1238,6 +1241,9 @@ export class ResidentialBoard3D {
   private onPointerDown = (e: PointerEvent) => {
     const pt = this.canvasPtFromEvent(e);
     if (!pt) return;
+    if (e.button === 2) {
+      this.lastRightDragMoved = false;
+    }
 
     const hit = this.hitTestScreen(pt);
     const isPanBtn = e.button === 1 || e.button === 2 || e.shiftKey || this.interactionTool === 'pan';
@@ -1377,6 +1383,9 @@ export class ResidentialBoard3D {
       this.canvas.style.cursor = 'grab';
     }
     if (!d) return;
+    if (e.button === 2) {
+      this.lastRightDragMoved = d.moved;
+    }
 
     if (!d.moved && e.button === 0) {
       const pt = this.canvasPtFromEvent(e);
@@ -1411,6 +1420,45 @@ export class ResidentialBoard3D {
 
   private onContextMenu = (e: MouseEvent) => {
     e.preventDefault();
+    const dragged = this.lastRightDragMoved || Boolean(this.drag?.moved);
+    this.lastRightDragMoved = false;
+    if (dragged || !this.onContextMenuReq) return;
+    const pt = this.canvasPtFromEvent(e);
+    if (!pt) return;
+    const hit = this.hitTestScreen(pt);
+    if (hit?.kind === 'comp') {
+      const comp = this.store.comps.find((c) => c.id === hit.id);
+      if (!comp) return;
+      this.drag = null;
+      this.store.select(comp.id, null);
+      this.onContextMenuReq({
+        kind: 'comp',
+        domain: 'residential',
+        componentId: comp.t,
+        label: comp.label || RES_CATALOG[comp.t].name,
+        compId: comp.id,
+        hasToggle: RES_CATALOG[comp.t].hasToggle,
+        clientX: e.clientX,
+        clientY: e.clientY,
+      });
+      return;
+    }
+    if (hit?.kind === 'wire' && hit.wireIndex !== undefined) {
+      const w = this.store.wires[hit.wireIndex];
+      if (!w) return;
+      this.drag = null;
+      this.store.select(null, hit.wireIndex);
+      this.onContextMenuReq({
+        kind: 'wire',
+        domain: 'residential',
+        componentId: `wire:${w.role}`,
+        label: `موصل ${CONDUCTOR_META[w.role].short} (${w.gauge}mm²)`,
+        wireIndex: hit.wireIndex,
+        isWireCorner: Boolean(w.corner),
+        clientX: e.clientX,
+        clientY: e.clientY,
+      });
+    }
   };
 
   getBuildingGeometrySnapshot(): BuildingGeometry3D {

@@ -9,6 +9,7 @@ import {
   resGeomLinks,
   resKeyOf,
   resMapOf,
+  resPolyDist,
   resResolveWireSnap,
   resRotatePtAround,
   resSnapTarget,
@@ -20,9 +21,10 @@ import {
 } from '../../engine/residential/geometry';
 import type { ResSnapHit } from '../../engine/residential/geometry';
 import type { Pt, ResComp, ResEnd, ResWire } from '../../engine/residential/types';
+import type { ContextMenuRequest } from '../../education/types';
 import { PinchController, Viewport, WH, WW } from '../viewport';
 import type { ViewControls } from '../viewMath';
-import { RES_BOARD_SYMBOLS, resBoardSymbolKey } from './residentialSymbols';
+import { RES_COMP_ASSETS } from './residentialAssets';
 
 type Drag = { k: 'wend' | 'wire' | 'move' | 'multi' | 'pan'; [key: string]: any };
 
@@ -47,6 +49,7 @@ const wireWidthForGauge = (gauge: number): number => {
 export class ResidentialBoard implements ViewControls {
   readonly app = new Application();
   onZoom?: (pct: number, canIn: boolean, canOut: boolean) => void;
+  onContextMenuReq?: (req: ContextMenuRequest) => void;
 
   private world = new Container();
   private gridG = new Graphics();
@@ -72,7 +75,49 @@ export class ResidentialBoard implements ViewControls {
   private preventWheel = (e: WheelEvent) => e.preventDefault();
   private onContext = (e: MouseEvent) => {
     e.preventDefault();
-    this.cancelPendingWire(true);
+    if (this.cancelPendingWire(true)) return;
+    if (!this.onContextMenuReq) return;
+    const p = this.clientToWorld(e.clientX, e.clientY);
+    const { comps, wires } = this.store;
+    for (let i = comps.length - 1; i >= 0; i--) {
+      const c = comps[i];
+      const spec = RES_CATALOG[c.t];
+      const vert = c.r % 180 !== 0;
+      const hw = (vert ? spec.height : spec.width) / 2;
+      const hh = (vert ? spec.width : spec.height) / 2;
+      if (Math.abs(p[0] - c.x) <= hw && Math.abs(p[1] - c.y) <= hh) {
+        this.store.select(c.id, null);
+        this.onContextMenuReq({
+          kind: 'comp',
+          domain: 'residential',
+          componentId: c.t,
+          label: c.label || spec.name,
+          compId: c.id,
+          hasToggle: spec.hasToggle,
+          clientX: e.clientX,
+          clientY: e.clientY,
+        });
+        return;
+      }
+    }
+    const m = resMapOf(comps);
+    for (let i = wires.length - 1; i >= 0; i--) {
+      const w = wires[i];
+      if (resPolyDist(p, resWirePts(m, w)) <= 10) {
+        this.store.select(null, i);
+        this.onContextMenuReq({
+          kind: 'wire',
+          domain: 'residential',
+          componentId: `wire:${w.role}`,
+          label: `موصل ${CONDUCTOR_META[w.role].short} (${w.gauge}mm²)`,
+          wireIndex: i,
+          isWireCorner: Boolean(w.corner),
+          clientX: e.clientX,
+          clientY: e.clientY,
+        });
+        return;
+      }
+    }
   };
   private onWinUp = () => {
     if (this.D) {
@@ -99,9 +144,9 @@ export class ResidentialBoard implements ViewControls {
     }
 
     await Promise.all(
-      Object.entries(RES_BOARD_SYMBOLS).map(async ([k, url]) => {
+      Object.entries(RES_COMP_ASSETS).map(async ([k, meta]) => {
         const img = new Image();
-        img.src = url;
+        img.src = meta.imageUrl;
         await img.decode();
         this.tex[k] = Texture.from(img);
       }),
@@ -483,8 +528,8 @@ export class ResidentialBoard implements ViewControls {
 
       // توهج الإضاءة أو التغذية عند تشغيل الحمل
       if (c.t === 'lamp' && cRes?.active) {
-        ov.circle(c.x, c.y - 6, 33).fill({ color: 0xfef08a, alpha: 0.45 });
-        ov.circle(c.x, c.y - 6, 23).stroke({ width: 2.2, color: 0xf59e0b, alpha: 0.9 });
+        ov.circle(c.x, c.y, 35).fill({ color: 0xfef08a, alpha: 0.42 });
+        ov.circle(c.x, c.y, 26).stroke({ width: 2.2, color: 0xf59e0b, alpha: 0.88 });
       } else if (isResLoadType(c.t) && cRes?.active) {
         ov.roundRect(c.x - hw + 6, c.y - hh + 6, hw * 2 - 12, hh * 2 - 12, 8).stroke({
           width: 2.2,
@@ -499,11 +544,113 @@ export class ResidentialBoard implements ViewControls {
       box.cursor = tool === 'wire' ? 'crosshair' : spec.hasToggle ? 'pointer' : 'grab';
       box.hitArea = new Rectangle(-hw, -hh, hw * 2, hh * 2);
 
-      const sp = new Sprite(this.tex[resBoardSymbolKey(c.t, effectiveOn, c.way)]);
-      sp.anchor.set(0.5);
-      sp.scale.set(0.5);
-      sp.rotation = (c.r * Math.PI) / 180;
-      box.addChild(sp);
+      const content = new Container();
+      content.rotation = (c.r * Math.PI) / 180;
+
+      const bw = c.t === 'junction_box' ? 58 : Math.max(46, spec.width - 38);
+      const bh = c.t === 'junction_box' ? 58 : Math.max(34, spec.height - 14);
+
+      const leadG = new Graphics();
+      resTerminalsOf(c).forEach((term) => {
+        const singleAccepted = term.accepted?.length === 1 ? term.accepted[0] : undefined;
+        const leadCol = singleAccepted
+          ? CONDUCTOR_META[singleAccepted].colorNum
+          : term.role.startsWith('L') || term.role === 'COM'
+            ? CONDUCTOR_META.L.colorNum
+            : term.role.startsWith('N')
+              ? CONDUCTOR_META.N.colorNum
+              : term.role.startsWith('PE')
+                ? CONDUCTOR_META.PE.colorNum
+                : 0x64748b;
+        const sx = Math.max(-bw / 2, Math.min(bw / 2, term.pos[0]));
+        const sy = Math.max(-bh / 2, Math.min(bh / 2, term.pos[1]));
+        leadG.moveTo(sx, sy).lineTo(term.pos[0], term.pos[1]).stroke({ width: 2.4, color: leadCol, cap: 'round' });
+      });
+      content.addChild(leadG);
+
+      const cardG = new Graphics();
+      const cardFill =
+        trippedAuto
+          ? 0xfef2f2
+          : c.t === 'lamp' && cRes?.active
+            ? 0xfffbeb
+            : spec.hasToggle && effectiveOn
+              ? 0xf8fafc
+              : 0xffffff;
+      const cardBorder =
+        trippedAuto
+          ? 0xdc2626
+          : cRes?.active || (spec.hasToggle && effectiveOn)
+            ? 0x16a34a
+            : 0xcbd5e1;
+      cardG
+        .roundRect(-bw / 2, -bh / 2, bw, bh, 8)
+        .fill({ color: cardFill })
+        .stroke({ width: 1.6, color: cardBorder });
+      content.addChild(cardG);
+
+      const photoTex = this.tex[c.t];
+      if (photoTex) {
+        const sp = new Sprite(photoTex);
+        sp.anchor.set(0.5);
+        const pad = bw <= 58 || bh <= 40 ? 6 : 10;
+        const s = Math.min((bw - pad) / photoTex.width, (bh - pad) / photoTex.height);
+        sp.scale.set(s);
+        if (((c.r % 360) + 360) % 360 === 180) {
+          sp.rotation = Math.PI;
+        }
+        sp.alpha = spec.hasToggle && !effectiveOn ? (trippedAuto ? 0.52 : 0.76) : 1;
+        content.addChild(sp);
+      }
+
+      if (spec.hasToggle) {
+        const badgeTxt =
+          c.t === 'switch_2way'
+            ? c.way === 'B'
+              ? 'L2'
+              : 'L1'
+            : c.t === 'switch_intermediate'
+              ? c.on
+                ? '×'
+                : '='
+              : trippedAuto
+                ? 'TRIP'
+                : effectiveOn
+                  ? 'ON'
+                  : 'OFF';
+        const badgeCol = trippedAuto
+          ? 0xdc2626
+          : c.t === 'switch_2way'
+            ? c.way === 'B'
+              ? 0x0f766e
+              : 0x4f46e5
+            : effectiveOn
+              ? 0x16a34a
+              : 0x64748b;
+        const pw = badgeTxt.length >= 4 ? 26 : 20;
+        const ph = 11;
+        const bx = bw / 2 - pw / 2 - 3;
+        const by = -bh / 2 + ph / 2 + 3;
+        const pill = new Container();
+        pill.position.set(bx, by);
+        pill.rotation = -content.rotation;
+        const pg = new Graphics();
+        pg.roundRect(-pw / 2, -ph / 2, pw, ph, 4).fill({ color: badgeCol });
+        const pt = new Text({
+          text: badgeTxt,
+          style: {
+            fontFamily: 'Arial, sans-serif',
+            fontSize: 7.5,
+            fontWeight: '800',
+            fill: 0xffffff,
+          },
+        });
+        pt.anchor.set(0.5);
+        pill.addChild(pg, pt);
+        content.addChild(pill);
+      }
+
+      box.addChild(content);
 
       box.on('pointerdown', (e: FederatedPointerEvent) => {
         if (this.pinch?.isPinching) return;

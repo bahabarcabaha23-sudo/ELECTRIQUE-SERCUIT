@@ -5,6 +5,7 @@ import type { ViewControls, ZoomState } from '../board/viewMath';
 import { fI } from '../engine/format';
 import { store } from '../store';
 import { useStore } from '../useStore';
+import type { ContextMenuRequest } from '../education/types';
 import Pane from './Pane';
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
   onToggleMax: () => void;
   onEmptyFit: () => void;
   onHoverChange: (id: 'schem' | 'real' | null) => void;
+  onContextMenuReq?: (req: ContextMenuRequest) => void;
 }
 
 /** العرض الواقعي الجانبي: أجهزة حقيقية وأسلاك ملونة وتوهج وإبر قياس وأسهم تيار */
@@ -24,11 +26,14 @@ export default function RealView({
   onToggleMax,
   onEmptyFit,
   onHoverChange,
+  onContextMenuReq,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const boardRef = useRef<RealBoard | null>(null);
   const hiddenRef = useRef(hidden);
   hiddenRef.current = hidden;
+  const ctxReqRef = useRef(onContextMenuReq);
+  ctxReqRef.current = onContextMenuReq;
   const st = useStore();
   const [electronMode, setElectronMode] = useState(false);
   const [controls, setControls] = useState<ViewControls | null>(null);
@@ -42,6 +47,7 @@ export default function RealView({
     rb.onZoom = (pct, canIn, canOut) => {
       if (!dead) setZoom({ pct, canIn, canOut });
     };
+    rb.onContextMenuReq = (req) => ctxReqRef.current?.(req);
 
     rb.init(host.current!).then(() => {
       ready = true;

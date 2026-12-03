@@ -5,6 +5,7 @@ import type { ViewControls, ZoomState } from '../board/viewMath';
 import { store } from '../store';
 import { useStore } from '../useStore';
 import type { CompType } from '../engine/types';
+import type { ContextMenuRequest } from '../education/types';
 import Pane from './Pane';
 
 interface Props {
@@ -15,6 +16,7 @@ interface Props {
   onToggleMax: () => void;
   onEmptyFit: () => void;
   onHoverChange: (id: 'schem' | 'real' | null) => void;
+  onContextMenuReq?: (req: ContextMenuRequest) => void;
 }
 
 /** يستضيف لوحة PixiJS الخاصة بالمخطط داخل غلاف Pane موحد */
@@ -26,10 +28,13 @@ export default function CanvasView({
   onToggleMax,
   onEmptyFit,
   onHoverChange,
+  onContextMenuReq,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const hiddenRef = useRef(hidden);
   hiddenRef.current = hidden;
+  const ctxReqRef = useRef(onContextMenuReq);
+  ctxReqRef.current = onContextMenuReq;
   const st = useStore();
   const [controls, setControls] = useState<ViewControls | null>(null);
   const [zoom, setZoom] = useState<ZoomState>({ pct: 100, canIn: true, canOut: false });
@@ -41,6 +46,7 @@ export default function CanvasView({
     b.onZoom = (pct, canIn, canOut) => {
       if (!dead) setZoom({ pct, canIn, canOut });
     };
+    b.onContextMenuReq = (req) => ctxReqRef.current?.(req);
     b.init(host.current!).then(() => {
       ready = true;
       if (dead) {

@@ -16,9 +16,16 @@ import {
   getComponentDefaultElevationM,
   getComponentElevationM,
 } from '../../board/residential/projection3d';
+import {
+  getResCompEnglishName,
+  getResCompImageUrl,
+  getResWireEnglishName,
+  getResWireImageUrl,
+} from '../../board/residential/residentialAssets';
 import { useSmartPanel } from '../useSmartPanel';
 import ResidentialCommissioningPanel from './ResidentialCommissioningPanel';
 import ResidentialDossierPanel from './ResidentialDossierPanel';
+import type { GuideOpenRequest } from '../../education/types';
 
 const CONDUCTOR_ROLES: readonly ConductorRole[] = ['L', 'N', 'PE', 'SW'];
 const ZONES: readonly InstallZone[] = ['dry', 'wet', 'bathroom'];
@@ -36,7 +43,13 @@ const TRIP_LABELS = {
   overload: 'فصل تلقائي: زيادة حمل',
 } as const;
 
-export default function ResidentialPanel({ onFit }: { onFit: () => void }) {
+export default function ResidentialPanel({
+  onFit,
+  onOpenGuide,
+}: {
+  onFit: () => void;
+  onOpenGuide?: (req: GuideOpenRequest) => void;
+}) {
   const smart = useSmartPanel();
   const st = useResidentialStore();
   const [stepsOpen, setStepsOpen] = useState(true);
@@ -763,8 +776,17 @@ export default function ResidentialPanel({ onFit }: { onFit: () => void }) {
               </>
             ) : comp && spec ? (
               <>
-                <div className="prop-title">
-                  <b>{spec.name}</b>
+                <div className="res-prop-preview">
+                  <img
+                    className="res-prop-img"
+                    src={getResCompImageUrl(comp.t)}
+                    alt={spec.name}
+                    draggable={false}
+                  />
+                  <div className="res-prop-meta">
+                    <b>{spec.name}</b>
+                    <small className="ltr">{getResCompEnglishName(comp.t)}</small>
+                  </div>
                   <span className="mut tnum">• {comp.r}°</span>
                 </div>
                 {compSim && (
@@ -938,11 +960,43 @@ export default function ResidentialPanel({ onFit }: { onFit: () => void }) {
                   <button type="button" onClick={() => residentialStore.rotate()}>⟳ تدوير 90°</button>
                   <button type="button" className="danger" onClick={() => residentialStore.removeSelected()}>حذف</button>
                 </div>
+                {onOpenGuide && (
+                  <button
+                    type="button"
+                    className="full-btn"
+                    onClick={() =>
+                      onOpenGuide({
+                        domain: 'residential',
+                        componentId: comp.t,
+                        originCompId: comp.id,
+                        originWireIndex: null,
+                      })
+                    }
+                  >
+                    📘 شرح العنصر
+                  </button>
+                )}
               </>
             ) : wire && st.sel.wire !== null ? (
               <>
-                <div className="prop-title">
-                  <b>موصل {CONDUCTOR_META[wire.role].short}</b>
+                <div className="res-prop-preview">
+                  <img
+                    className="res-prop-img"
+                    src={getResWireImageUrl(wire.role)}
+                    alt={CONDUCTOR_META[wire.role].label}
+                    draggable={false}
+                  />
+                  <div className="res-prop-meta">
+                    <b>
+                      <span
+                        className="res-role-dot"
+                        style={{ backgroundColor: CONDUCTOR_META[wire.role].colorHex, marginInlineEnd: 5 }}
+                        aria-hidden="true"
+                      />
+                      موصل {CONDUCTOR_META[wire.role].short}
+                    </b>
+                    <small className="ltr">{getResWireEnglishName(wire.role)}</small>
+                  </div>
                   <span className="mut tnum ltr">{wire.gauge} mm²</span>
                 </div>
                 {wireSim && (
@@ -990,6 +1044,22 @@ export default function ResidentialPanel({ onFit }: { onFit: () => void }) {
                   )}
                   <button type="button" className="danger" onClick={() => residentialStore.removeSelected()}>حذف السلك</button>
                 </div>
+                {onOpenGuide && (
+                  <button
+                    type="button"
+                    className="full-btn"
+                    onClick={() =>
+                      onOpenGuide({
+                        domain: 'residential',
+                        componentId: `wire:${wire.role}`,
+                        originCompId: null,
+                        originWireIndex: st.sel.wire,
+                      })
+                    }
+                  >
+                    📘 شرح العنصر
+                  </button>
+                )}
               </>
             ) : (
               <p className="tip">

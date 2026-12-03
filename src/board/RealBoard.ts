@@ -2,10 +2,12 @@ import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture } fr
 import type { FederatedPointerEvent, FederatedWheelEvent } from 'pixi.js';
 import type { CircuitStore } from '../store';
 import type { Comp, Pt } from '../engine/types';
+import { NAMES } from '../engine/types';
+import type { ContextMenuRequest } from '../education/types';
 import { colorBands } from '../engine/colorCode';
 import { wireFlows } from '../engine/flow';
 import { fI, fVs, readingOf } from '../engine/format';
-import { keyOf, mapOf, termIndices, termPos, wirePts } from '../engine/geometry';
+import { keyOf, mapOf, polyDist, termIndices, termPos, wirePts } from '../engine/geometry';
 import { AMMETER_RANGES, RESISTOR_VALUES, VOLTMETER_RANGES } from '../engine/options';
 import { pickRange } from '../engine/status';
 import { preloadRealTextures, realSymbolKey } from './realSymbols';
@@ -42,6 +44,7 @@ interface ActiveAnim {
 export class RealBoard implements ViewControls {
   readonly app = new Application();
   onZoom?: (pct: number, canIn: boolean, canOut: boolean) => void;
+  onContextMenuReq?: (req: ContextMenuRequest) => void;
   private world = new Container();
   private bgG = new Graphics();
   private wireG = new Graphics();
@@ -71,6 +74,53 @@ export class RealBoard implements ViewControls {
   private activeAnims: ActiveAnim[] = [];
   private meters: MeterAnim[] = [];
   private needleDeg: Record<string, number> = {};
+
+  private onContext = (e: MouseEvent) => {
+    e.preventDefault();
+    if (!this.onContextMenuReq) return;
+    const p = this.vp.clientToWorld(e.clientX, e.clientY);
+    const { comps, wires } = this.store;
+    for (let i = comps.length - 1; i >= 0; i--) {
+      const c = comps[i];
+      const upright = c.t === 'lamp' || c.t === 'ammeter' || c.t === 'voltmeter' || c.t === 'bell';
+      const tall = c.t === 'transistor' || c.t === 'relay';
+      const vert = c.r % 180 !== 0;
+      const hw = upright || tall ? 52 : vert ? 28 : 52;
+      const hh = upright || tall ? 52 : vert ? 52 : 28;
+      if (Math.abs(p[0] - c.x) <= hw && Math.abs(p[1] - c.y) <= hh) {
+        this.store.select(c.id, null);
+        this.onContextMenuReq({
+          kind: 'comp',
+          domain: 'lab',
+          componentId: c.t,
+          label: NAMES[c.t],
+          compId: c.id,
+          hasToggle: c.t === 'switch',
+          clientX: e.clientX,
+          clientY: e.clientY,
+        });
+        return;
+      }
+    }
+    const m = mapOf(comps);
+    for (let i = wires.length - 1; i >= 0; i--) {
+      const w = wires[i];
+      if (polyDist(p, wirePts(m, w)) <= 10) {
+        this.store.select(null, i);
+        this.onContextMenuReq({
+          kind: 'wire',
+          domain: 'lab',
+          componentId: 'wire',
+          label: 'سلك توصيل',
+          wireIndex: i,
+          isWireCorner: Boolean(w.corner),
+          clientX: e.clientX,
+          clientY: e.clientY,
+        });
+        return;
+      }
+    }
+  };
 
   private onWinUp = () => {
     if (this.pan) {
@@ -139,6 +189,7 @@ export class RealBoard implements ViewControls {
     st.on('wheel', this.onWheel);
 
     this.app.canvas.addEventListener('wheel', this.preventWheel, { passive: false });
+    this.app.canvas.addEventListener('contextmenu', this.onContext);
     window.addEventListener('pointerup', this.onWinUp);
 
     this.pinch = new PinchController(
@@ -212,6 +263,7 @@ export class RealBoard implements ViewControls {
     this.pinch?.destroy();
     this.unsub?.();
     this.app.canvas?.removeEventListener('wheel', this.preventWheel);
+    this.app.canvas?.removeEventListener('contextmenu', this.onContext);
     window.removeEventListener('pointerup', this.onWinUp);
     this.app.ticker.stop();
     try {

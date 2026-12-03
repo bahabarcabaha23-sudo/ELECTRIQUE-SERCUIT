@@ -19,6 +19,9 @@ import CanvasView from './ui/CanvasView';
 import RealView from './ui/RealView';
 import { OpenDialog, SaveDialog, confirmDiscard } from './ui/Projects';
 import ResidentialWorkspace from './ui/residential/ResidentialWorkspace';
+import ComponentContextMenu from './ui/guide/ComponentContextMenu';
+import ComponentGuideWindow from './ui/guide/ComponentGuideWindow';
+import type { ContextMenuRequest, GuideOpenRequest } from './education/types';
 
 type PaneId = 'schem' | 'real';
 
@@ -42,6 +45,8 @@ export default function App() {
   const [maxPane, setMaxPane] = useState<null | PaneId>(null);
   const maxPaneRef = useRef<null | PaneId>(null);
   maxPaneRef.current = maxPane;
+  const [ctxMenu, setCtxMenu] = useState<ContextMenuRequest | null>(null);
+  const [guideReq, setGuideReq] = useState<GuideOpenRequest | null>(null);
 
   const completeNow = isCircuitComplete(st.sim, st.comps);
   const [debouncedComplete, setDebouncedComplete] = useState(completeNow);
@@ -252,7 +257,11 @@ export default function App() {
             type="button"
             className={residentialMode ? 'on' : ''}
             aria-pressed={residentialMode}
-            onClick={() => setResidentialMode(true)}
+            onClick={() => {
+              setCtxMenu(null);
+              setGuideReq(null);
+              setResidentialMode(true);
+            }}
             data-testid="mode-residential-btn"
           >
             🏠 التركيبات السكنية
@@ -351,6 +360,7 @@ export default function App() {
                 onToggleMax={() => toggleMax('schem')}
                 onEmptyFit={emptyFit}
                 onHoverChange={handleHoverChange}
+                onContextMenuReq={setCtxMenu}
               />
               {showReal && (
                 <RealView
@@ -361,6 +371,7 @@ export default function App() {
                   onToggleMax={() => toggleMax('real')}
                   onEmptyFit={emptyFit}
                   onHoverChange={handleHoverChange}
+                  onContextMenuReq={setCtxMenu}
                 />
               )}
             </div>
@@ -415,13 +426,52 @@ export default function App() {
           </div>
         </section>
 
-        {isExerciseMode ? <ExercisePanel /> : <Panel onFit={fit} />}
+        {isExerciseMode ? <ExercisePanel /> : <Panel onFit={fit} onOpenGuide={setGuideReq} />}
       </main>
       )}
 
       {!residentialMode && dlg === 'save' && <SaveDialog onClose={() => setDlg(null)} onSaved={say} />}
       {!residentialMode && dlg === 'open' && <OpenDialog onClose={() => setDlg(null)} />}
       {!residentialMode && exStore.pickerOpen && <LevelPicker />}
+
+      {!residentialMode && ctxMenu && (
+        <ComponentContextMenu
+          req={ctxMenu}
+          onClose={() => setCtxMenu(null)}
+          onExplain={(r) =>
+            setGuideReq({
+              domain: r.domain,
+              componentId: r.componentId,
+              originCompId: r.compId ?? null,
+              originWireIndex: r.wireIndex ?? null,
+            })
+          }
+          onToggle={ctxMenu.compId ? () => store.toggleSwitch(ctxMenu.compId!) : undefined}
+          onRotate={ctxMenu.kind === 'comp' ? () => store.rotate() : undefined}
+          onToggleCorner={ctxMenu.kind === 'wire' ? () => store.toggleCorner() : undefined}
+          onDelete={() => store.removeSelected()}
+        />
+      )}
+
+      {!residentialMode && guideReq && (
+        <ComponentGuideWindow
+          req={guideReq}
+          onClose={() => setGuideReq(null)}
+          onSelectEntry={(next) => setGuideReq(next)}
+          onReturnToComponent={(r) => {
+            setGuideReq(null);
+            if (r.originCompId && store.comps.some((c) => c.id === r.originCompId)) {
+              store.select(r.originCompId, null);
+            } else if (
+              r.originWireIndex !== undefined &&
+              r.originWireIndex !== null &&
+              store.wires[r.originWireIndex]
+            ) {
+              store.select(null, r.originWireIndex);
+            }
+          }}
+        />
+      )}
     </div>
   );
 }

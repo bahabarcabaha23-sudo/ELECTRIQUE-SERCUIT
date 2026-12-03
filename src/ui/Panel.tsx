@@ -4,8 +4,15 @@ import { fI, fR, fV, fVs } from '../engine/format';
 import { COMP_EXTRA_OPTIONS, COMP_PROP_OPTIONS } from '../engine/options';
 import { messages } from './messages';
 import { useSmartPanel } from './useSmartPanel';
+import type { GuideOpenRequest } from '../education/types';
 
-export default function Panel({ onFit }: { onFit: () => void }) {
+export default function Panel({
+  onFit,
+  onOpenGuide,
+}: {
+  onFit: () => void;
+  onOpenGuide?: (req: GuideOpenRequest) => void;
+}) {
   const smart = useSmartPanel();
   const st = useStore();
   const { sel, comps, sim, tool } = st;
@@ -175,6 +182,22 @@ export default function Panel({ onFit }: { onFit: () => void }) {
                   <button type="button" onClick={() => st.rotate()}>⟳ تدوير 90°</button>
                   <button type="button" className="danger" onClick={() => st.removeSelected()}>حذف</button>
                 </div>
+                {onOpenGuide && (
+                  <button
+                    type="button"
+                    className="full-btn"
+                    onClick={() =>
+                      onOpenGuide({
+                        domain: 'lab',
+                        componentId: c.t,
+                        originCompId: c.id,
+                        originWireIndex: null,
+                      })
+                    }
+                  >
+                    📘 شرح العنصر
+                  </button>
+                )}
               </>
             ) : sel.wire !== null ? (
               <>
@@ -191,6 +214,22 @@ export default function Panel({ onFit }: { onFit: () => void }) {
                   <button type="button" onClick={() => st.toggleCorner()}>{w?.corner ? '▭ سلك مستقيم' : '⌐ زاوية قائمة'}</button>
                   {w?.corner && <button type="button" onClick={() => st.flipCorner()}>⇄ عكس الزاوية</button>}
                 </div>
+                {onOpenGuide && (
+                  <button
+                    type="button"
+                    className="full-btn"
+                    onClick={() =>
+                      onOpenGuide({
+                        domain: 'lab',
+                        componentId: 'wire',
+                        originCompId: null,
+                        originWireIndex: sel.wire,
+                      })
+                    }
+                  >
+                    📘 شرح العنصر
+                  </button>
+                )}
               </>
             ) : (
               <p className="tip">

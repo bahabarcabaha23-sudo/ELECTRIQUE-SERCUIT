@@ -6,6 +6,7 @@ import {
   bbox,
   keyOf,
   mapOf,
+  polyDist,
   resolveWireSnap,
   snapTarget,
   snapX,
@@ -15,6 +16,8 @@ import {
   wirePts,
 } from '../engine/geometry';
 import type { SnapHit } from '../engine/geometry';
+import { NAMES } from '../engine/types';
+import type { ContextMenuRequest } from '../education/types';
 import { wireFlows } from '../engine/flow';
 import { readingOf } from '../engine/format';
 import { SYMBOLS, symbolKey, symbolUrl } from './symbols';
@@ -36,6 +39,7 @@ interface PendingWire {
 export class Board implements ViewControls {
   readonly app = new Application();
   onZoom?: (pct: number, canIn: boolean, canOut: boolean) => void;
+  onContextMenuReq?: (req: ContextMenuRequest) => void;
   private world = new Container();
   private gridG = new Graphics();
   private wireG = new Graphics();
@@ -60,7 +64,49 @@ export class Board implements ViewControls {
   private unsub?: () => void;
   private onContext = (e: MouseEvent) => {
     e.preventDefault();
-    this.cancelPendingWire(true);
+    if (this.cancelPendingWire(true)) return;
+    if (!this.onContextMenuReq) return;
+    const p = this.clientToWorld(e.clientX, e.clientY);
+    const { comps, wires } = this.store;
+    for (let i = comps.length - 1; i >= 0; i--) {
+      const c = comps[i];
+      const tall = c.t === 'transistor' || c.t === 'relay';
+      const vert = c.r % 180 !== 0;
+      const hw = tall ? 54 : vert ? 28 : 52;
+      const hh = tall ? 54 : vert ? 52 : 28;
+      if (Math.abs(p[0] - c.x) <= hw && Math.abs(p[1] - c.y) <= hh) {
+        this.store.select(c.id, null);
+        this.onContextMenuReq({
+          kind: 'comp',
+          domain: 'lab',
+          componentId: c.t,
+          label: NAMES[c.t],
+          compId: c.id,
+          hasToggle: c.t === 'switch',
+          clientX: e.clientX,
+          clientY: e.clientY,
+        });
+        return;
+      }
+    }
+    const m = mapOf(comps);
+    for (let i = wires.length - 1; i >= 0; i--) {
+      const w = wires[i];
+      if (polyDist(p, wirePts(m, w)) <= 10) {
+        this.store.select(null, i);
+        this.onContextMenuReq({
+          kind: 'wire',
+          domain: 'lab',
+          componentId: 'wire',
+          label: 'سلك توصيل',
+          wireIndex: i,
+          isWireCorner: Boolean(w.corner),
+          clientX: e.clientX,
+          clientY: e.clientY,
+        });
+        return;
+      }
+    }
   };
   private onWinUp = () => {
     if (this.D) {

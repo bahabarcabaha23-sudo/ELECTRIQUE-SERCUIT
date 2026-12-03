@@ -1,5 +1,6 @@
 import { CONDUCTOR_META } from '../../engine/residential/catalog';
 import type { ConductorRole, ResCompType } from '../../engine/residential/types';
+import { getResCompImageUrl, getResWireImageUrl } from './residentialAssets';
 
 const INK = '#18324B';
 const PHASE = CONDUCTOR_META.L.colorHex;
@@ -273,16 +274,9 @@ export function resBoardSymbolKey(t: ResCompType, on?: boolean, way?: 'A' | 'B')
 }
 
 export function resPaletteIconUrl(t: ResCompType): string {
-  const key = resBoardSymbolKey(t, t === 'main_breaker' || t === 'rcd' || t === 'mcb', 'A');
-  return RES_BOARD_SYMBOLS[key] ?? RES_BOARD_SYMBOLS[t];
+  return getResCompImageUrl(t);
 }
 
 export function resWireToolIconUrl(role: ConductorRole): string {
-  const col = CONDUCTOR_META[role].colorHex;
-  return wrapThumb(
-    `<path d="M7 28C14 28 16 16 22 16C28 16 30 28 37 28" stroke="${col}" stroke-width="3.6"/>` +
-      `<circle cx="7" cy="28" r="3.2" fill="${col}" stroke="#FFFFFF" stroke-width="1.2"/>` +
-      `<circle cx="37" cy="28" r="3.2" fill="${col}" stroke="#FFFFFF" stroke-width="1.2"/>` +
-      `<text x="22" y="12" font-family="Arial,sans-serif" font-size="9.5" font-weight="800" fill="${col}" text-anchor="middle" stroke="none">${role}</text>`,
-  );
+  return getResWireImageUrl(role);
 }

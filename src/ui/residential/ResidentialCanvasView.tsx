@@ -6,6 +6,7 @@ import type { ViewControls, ZoomState } from '../../board/viewMath';
 import { residentialStore } from '../../residentialStore';
 import { useResidentialStore } from '../../useResidentialStore';
 import type { ConductorRole, ResCompType } from '../../engine/residential/types';
+import type { ContextMenuRequest } from '../../education/types';
 import Pane from '../Pane';
 
 interface Props {
@@ -15,6 +16,7 @@ interface Props {
   showHeader?: boolean;
   onToggleMax: () => void;
   onEmptyFit: () => void;
+  onContextMenuReq?: (req: ContextMenuRequest) => void;
 }
 
 export default function ResidentialCanvasView({
@@ -24,8 +26,11 @@ export default function ResidentialCanvasView({
   showHeader = false,
   onToggleMax,
   onEmptyFit,
+  onContextMenuReq,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
+  const ctxReqRef = useRef(onContextMenuReq);
+  ctxReqRef.current = onContextMenuReq;
   const st = useResidentialStore();
   const [controls, setControls] = useState<ViewControls | null>(null);
   const [zoom, setZoom] = useState<ZoomState>({ pct: 100, canIn: true, canOut: false });
@@ -37,6 +42,7 @@ export default function ResidentialCanvasView({
     b.onZoom = (pct, canIn, canOut) => {
       if (!dead) setZoom({ pct, canIn, canOut });
     };
+    b.onContextMenuReq = (req) => ctxReqRef.current?.(req);
     b.init(host.current!).then(() => {
       ready = true;
       if (dead) {
